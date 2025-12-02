@@ -1,14 +1,24 @@
 import React from "react";
+import { View, StyleSheet } from "react-native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Feather } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
-import { Platform, StyleSheet } from "react-native";
-import HomeStackNavigator from "@/navigation/HomeStackNavigator";
+import { Platform } from "react-native";
+
+import FeedStackNavigator from "@/navigation/FeedStackNavigator";
+import CommunitiesStackNavigator from "@/navigation/CommunitiesStackNavigator";
+import CreatePostStackNavigator from "@/navigation/CreatePostStackNavigator";
+import ChatsStackNavigator from "@/navigation/ChatsStackNavigator";
 import ProfileStackNavigator from "@/navigation/ProfileStackNavigator";
 import { useTheme } from "@/hooks/useTheme";
+import { useAppStore } from "@/store/appStore";
+import { Spacing } from "@/constants/theme";
 
 export type MainTabParamList = {
-  HomeTab: undefined;
+  FeedTab: undefined;
+  CommunitiesTab: undefined;
+  CreateTab: undefined;
+  ChatsTab: undefined;
   ProfileTab: undefined;
 };
 
@@ -16,12 +26,14 @@ const Tab = createBottomTabNavigator<MainTabParamList>();
 
 export default function MainTabNavigator() {
   const { theme, isDark } = useTheme();
+  const chats = useAppStore((state) => state.chats);
+  const totalUnread = chats.reduce((sum, chat) => sum + chat.unreadCount, 0);
 
   return (
     <Tab.Navigator
-      initialRouteName="HomeTab"
+      initialRouteName="FeedTab"
       screenOptions={{
-        tabBarActiveTintColor: theme.tabIconSelected,
+        tabBarActiveTintColor: theme.primary,
         tabBarInactiveTintColor: theme.tabIconDefault,
         tabBarStyle: {
           position: "absolute",
@@ -44,13 +56,58 @@ export default function MainTabNavigator() {
       }}
     >
       <Tab.Screen
-        name="HomeTab"
-        component={HomeStackNavigator}
+        name="FeedTab"
+        component={FeedStackNavigator}
         options={{
-          title: "Home",
+          title: "Feed",
           tabBarIcon: ({ color, size }) => (
             <Feather name="home" size={size} color={color} />
           ),
+        }}
+      />
+      <Tab.Screen
+        name="CommunitiesTab"
+        component={CommunitiesStackNavigator}
+        options={{
+          title: "Communities",
+          tabBarIcon: ({ color, size }) => (
+            <Feather name="grid" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="CreateTab"
+        component={CreatePostStackNavigator}
+        options={{
+          title: "Create",
+          tabBarIcon: ({ color, size, focused }) => (
+            <View
+              style={[
+                styles.createButton,
+                { backgroundColor: focused ? theme.primary : theme.primary + "CC" },
+              ]}
+            >
+              <Feather name="plus" size={size} color="#FFFFFF" />
+            </View>
+          ),
+          tabBarLabel: () => null,
+        }}
+      />
+      <Tab.Screen
+        name="ChatsTab"
+        component={ChatsStackNavigator}
+        options={{
+          title: "Chats",
+          tabBarIcon: ({ color, size }) => (
+            <Feather name="message-square" size={size} color={color} />
+          ),
+          tabBarBadge: totalUnread > 0 ? totalUnread : undefined,
+          tabBarBadgeStyle: {
+            backgroundColor: theme.error,
+            fontSize: 10,
+            minWidth: 18,
+            height: 18,
+          },
         }}
       />
       <Tab.Screen
@@ -66,3 +123,14 @@ export default function MainTabNavigator() {
     </Tab.Navigator>
   );
 }
+
+const styles = StyleSheet.create({
+  createButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: -Spacing.sm,
+  },
+});
