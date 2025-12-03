@@ -1,4 +1,4 @@
-import { ScrollView, ScrollViewProps, StyleSheet } from "react-native";
+import { ScrollView, ScrollViewProps, StyleSheet, Platform } from "react-native";
 
 import { useTheme } from "@/hooks/useTheme";
 import { useScreenInsets } from "@/hooks/useScreenInsets";
@@ -12,6 +12,10 @@ export function ScreenScrollView({
 }: ScrollViewProps) {
   const { theme } = useTheme();
   const { paddingTop, paddingBottom, scrollInsetBottom } = useScreenInsets();
+
+  const nativeProps = Platform.OS !== "web" ? {
+    scrollIndicatorInsets: { bottom: scrollInsetBottom },
+  } : {};
 
   return (
     <ScrollView
@@ -28,7 +32,7 @@ export function ScreenScrollView({
         styles.contentContainer,
         contentContainerStyle,
       ]}
-      scrollIndicatorInsets={{ bottom: scrollInsetBottom }}
+      {...nativeProps}
       {...scrollViewProps}
     >
       {children}
