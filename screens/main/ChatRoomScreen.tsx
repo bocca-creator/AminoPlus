@@ -82,7 +82,7 @@ export default function ChatRoomScreen({ navigation, route }: ChatRoomScreenProp
       senderAvatar: currentUser.avatar,
       content: messageText.trim(),
       type: "text",
-      createdAt: new Date(),
+      createdAt: new Date().toISOString() as any,
       isRead: false,
     };
 
@@ -91,8 +91,10 @@ export default function ChatRoomScreen({ navigation, route }: ChatRoomScreenProp
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
   };
 
-  const formatTime = (date: Date) => {
-    return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const formatTime = (date: Date | string) => {
+    const d = typeof date === 'string' ? new Date(date) : date;
+    if (!(d instanceof Date) || isNaN(d.getTime())) return "";
+    return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   };
 
   const renderMessage = ({ item }: { item: Message }) => {

@@ -56,9 +56,12 @@ export function ChatItem({ chat, onPress }: ChatItemProps) {
     scale.value = withSpring(1, springConfig);
   };
 
-  const formatTime = (date: Date) => {
+  const formatTime = (date: Date | string) => {
+    const d = typeof date === 'string' ? new Date(date) : date;
+    if (!(d instanceof Date) || isNaN(d.getTime())) return "Now";
+    
     const now = new Date();
-    const diff = now.getTime() - date.getTime();
+    const diff = now.getTime() - d.getTime();
     const minutes = Math.floor(diff / 60000);
     const hours = Math.floor(diff / 3600000);
     const days = Math.floor(diff / 86400000);
@@ -67,7 +70,7 @@ export function ChatItem({ chat, onPress }: ChatItemProps) {
     if (minutes < 60) return `${minutes}m`;
     if (hours < 24) return `${hours}h`;
     if (days < 7) return `${days}d`;
-    return date.toLocaleDateString();
+    return d.toLocaleDateString();
   };
 
   const avatarIndex = chat.participantAvatars[1] - 1;
