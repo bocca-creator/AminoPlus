@@ -6,12 +6,27 @@ import { Spacing } from "@/constants/theme";
 
 export function useScreenInsets() {
   const insets = useSafeAreaInsets();
-  const headerHeight = useHeaderHeight();
-  const tabBarHeight = useBottomTabBarHeight();
+  
+  let headerHeight = 0;
+  try {
+    headerHeight = useHeaderHeight();
+  } catch (e) {
+    // Not in a header context
+  }
+
+  let tabBarHeight = 0;
+  try {
+    tabBarHeight = useBottomTabBarHeight();
+  } catch (e) {
+    // Not in a tab bar context
+  }
+
+  const hasHeader = headerHeight > 0;
+  const hasTabBar = tabBarHeight > 0;
 
   return {
-    paddingTop: headerHeight + Spacing.xl,
-    paddingBottom: tabBarHeight + Spacing.xl,
-    scrollInsetBottom: insets.bottom + 16,
+    paddingTop: hasHeader ? headerHeight : insets.top + Spacing.xl,
+    paddingBottom: hasTabBar ? tabBarHeight + Spacing.xl : insets.bottom + Spacing.xl,
+    scrollInsetBottom: hasTabBar ? tabBarHeight : insets.bottom + 16,
   };
 }
