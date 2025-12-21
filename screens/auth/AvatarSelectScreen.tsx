@@ -23,20 +23,24 @@ const AVATARS = [
   require("@/assets/avatars/avatar8.png"),
 ];
 
+import { RouteProp } from "@react-navigation/native";
+
 type AuthStackParamList = {
   Welcome: undefined;
   Login: undefined;
   Register: undefined;
-  AvatarSelect: undefined;
+  AvatarSelect: { email: string };
 };
 
 type AvatarSelectScreenProps = {
   navigation: NativeStackNavigationProp<AuthStackParamList, "AvatarSelect">;
+  route: RouteProp<AuthStackParamList, "AvatarSelect">;
 };
 
-export default function AvatarSelectScreen({ navigation }: AvatarSelectScreenProps) {
+export default function AvatarSelectScreen({ navigation, route }: AvatarSelectScreenProps) {
   const { theme } = useTheme();
   const setCurrentUser = useAppStore((state) => state.setCurrentUser);
+  const email = route.params?.email || "user@example.com";
 
   const [selectedAvatar, setSelectedAvatar] = useState(0);
   const [nickname, setNickname] = useState("");
@@ -53,9 +57,9 @@ export default function AvatarSelectScreen({ navigation }: AvatarSelectScreenPro
     }
 
     setCurrentUser({
-      id: "current",
+      id: Math.random().toString(36).substring(7),
       nickname: nickname.trim(),
-      email: "user@example.com",
+      email: email,
       bio: bio.trim() || "New to AminoPlus!",
       avatar: selectedAvatar + 1,
       xp: 0,
@@ -64,7 +68,7 @@ export default function AvatarSelectScreen({ navigation }: AvatarSelectScreenPro
       isVerified: false,
       friends: [],
       communities: [],
-      createdAt: new Date(),
+      createdAt: new Date().toISOString(),
     });
   };
 

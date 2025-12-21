@@ -14,7 +14,7 @@ type AuthStackParamList = {
   Welcome: undefined;
   Login: undefined;
   Register: undefined;
-  AvatarSelect: undefined;
+  AvatarSelect: { email: string };
 };
 
 type RegisterScreenProps = {
@@ -38,7 +38,8 @@ export default function RegisterScreen({ navigation }: RegisterScreenProps) {
       Alert.alert("Error", "Passwords do not match");
       return;
     }
-    navigation.navigate("AvatarSelect");
+    // We pass the email to AvatarSelect so we can create the user there
+    navigation.navigate("AvatarSelect", { email });
   };
 
   const inputStyle = [
